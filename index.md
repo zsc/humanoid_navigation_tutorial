@@ -66,27 +66,27 @@ graph TD
 *2.3 自采硬件方案：多摄同步时序对齐（FPGA .timestamp 方案）*  
 *2.4 开源数据集整合策略：ScanNet/HM3D/ARKitScenes 清洗规则*  
 *2.5 YouTube/UGC 数据爬取管线*  
-&nbsp;&nbsp;*2.5.1 法律合规与 robots.txt 解析*  
-&nbsp;&nbsp;*2.5.2 yt-dlp 高级用法：4K/60fps/多音轨下载*  
-&nbsp;&nbsp;*2.5.3 视频质量过滤：BRISQUE/NIQE 自动化评分*  
-&nbsp;&nbsp;*2.5.4 场景分类器：ResNet50 筛选室内导航相关视频*  
+  *2.5.1 法律合规与 robots.txt 解析*  
+  *2.5.2 yt-dlp 高级用法：4K/60fps/多音轨下载*  
+  *2.5.3 视频质量过滤：BRISQUE/NIQE 自动化评分*  
+  *2.5.4 场景分类器：ResNet50 筛选室内导航相关视频*  
 *2.6 数据合成管线：Unreal Engine 5 + Houdini 程序化生成*  
-&nbsp;&nbsp;*2.6.1 3D 资产库构建：SketchFab API 批量下载与格式统一*  
-&nbsp;&nbsp;*2.6.2 相机轨迹生成：Bézier 曲线 + 物理合理性约束*  
-&nbsp;&nbsp;*2.6.3 光照与材质随机化域随机化（Domain Randomization）*  
+  *2.6.1 3D 资产库构建：SketchFab API 批量下载与格式统一*  
+  *2.6.2 相机轨迹生成：Bézier 曲线 + 物理合理性约束*  
+  *2.6.3 光照与材质随机化域随机化（Domain Randomization）*  
 *2.7 视频→轨迹数据集：稠密 SLAM 重建 + 人工标注修正*  
-&nbsp;&nbsp;*2.7.1 ORB-SLAM3 参数调优：人形抖动场景*  
-&nbsp;&nbsp;*2.7.2 COLMAP 后处理：闭环检测与全局 BA*  
-&nbsp;&nbsp;*2.7.3 人工标注工具：基于 napari 的轨迹精修 GUI*  
+  *2.7.1 ORB-SLAM3 参数调优：人形抖动场景*  
+  *2.7.2 COLMAP 后处理：闭环检测与全局 BA*  
+  *2.7.3 人工标注工具：基于 napari 的轨迹精修 GUI*  
 *2.8 多摄视频处理：时间同步±5ms 精度保障*  
-&nbsp;&nbsp;*2.8.1 硬件同步：PTP/gPTP 协议配置*  
-&nbsp;&nbsp;*2.8.2 软件同步：音频 cross-correlation 对齐*  
-&nbsp;&nbsp;*2.8.3 多摄标定：Kalibr 鱼眼/广角联合标定流程*  
+  *2.8.1 硬件同步：PTP/gPTP 协议配置*  
+  *2.8.2 软件同步：音频 cross-correlation 对齐*  
+  *2.8.3 多摄标定：Kalibr 鱼眼/广角联合标定流程*  
 *2.9 脏数据过滤方案*  
-&nbsp;&nbsp;*2.9.1 运动模糊检测：基于光流熵的阈值分割*  
-&nbsp;&nbsp;*2.9.2 重复帧检测： perceptual hashing (dHash) 去重*  
-&nbsp;&nbsp;*2.9.3 异常轨迹过滤：RANSAC 拟合 + 加速阈值*  
-&nbsp;&nbsp;*2.9.4 隐私合规过滤：YOLOv8-face 人脸检测与模糊*  
+  *2.9.1 运动模糊检测：基于光流熵的阈值分割*  
+  *2.9.2 重复帧检测： perceptual hashing (dHash) 去重*  
+  *2.9.3 异常轨迹过滤：RANSAC 拟合 + 加速阈值*  
+  *2.9.4 隐私合规过滤：YOLOv8-face 人脸检测与模糊*  
 *2.10 数据版本管理：DVC + LakeFS 实践*  
 *2.11 数据质量看板：Granatica + Great Expectations 配置*  
 *2.12 本章代码：完整的 ETL pipeline（Airflow DAG 示例）*
@@ -111,9 +111,9 @@ graph TD
 *4.2 人脸注册：FaceNet 嵌入 + FAISS 百万级检索*  
 *4.3 人体关键点检测：OpenPifPaf vs RTMPose 部署*  
 *4.4 Occupancy Network 原理与实现*  
-&nbsp;&nbsp;*4.4.1 三视角投影机制：BEV/TPV/RV 特征融合*  
-&nbsp;&nbsp;*4.4.2 稀疏卷积加速：Minkowski Engine 实战*  
-&nbsp;&nbsp;*4.4.3 动态 occupancy 流：Scene Flow 嵌入*  
+  *4.4.1 三视角投影机制：BEV/TPV/RV 特征融合*  
+  *4.4.2 稀疏卷积加速：Minkowski Engine 实战*  
+  *4.4.3 动态 occupancy 流：Scene Flow 嵌入*  
 *4.5 多摄像头融合：IPM 与 attention 机制对比*  
 *4.6 时序建模：3D CNN vs Swin Transformer*  
 *4.7 感知结果的后处理：DBSCAN 聚类 + NMS 优化*  
@@ -148,13 +148,13 @@ graph TD
 
 *7.1 系统架构设计：大脑（7B VLM）+ 小脑（3B Diffusion Policy）*  
 *7.2 "大脑"：高层语义决策模型*  
-&nbsp;&nbsp;*7.2.1 LLaVA-1.5 改造：视觉指令微调*  
-&nbsp;&nbsp;*7.2.2 Scene Graph 生成：OpenVocab 检测*  
-&nbsp;&nbsp;*7.2.3 导航指令解析：CodeLlama 生成中间代码*  
+  *7.2.1 LLaVA-1.5 改造：视觉指令微调*  
+  *7.2.2 Scene Graph 生成：OpenVocab 检测*  
+  *7.2.3 导航指令解析：CodeLlama 生成中间代码*  
 *7.3 "小脑"：底层运动控制网络*  
-&nbsp;&nbsp;*7.3.1 Diffusion Policy 架构：DDPM 改造为流匹配*  
-&nbsp;&nbsp;*7.3.2 IMU 融合：加速度计与视觉里程计紧耦合*  
-&nbsp;&nbsp;*7.3.3 双足步态生成：ZMP 稳定约束嵌入*  
+  *7.3.1 Diffusion Policy 架构：DDPM 改造为流匹配*  
+  *7.3.2 IMU 融合：加速度计与视觉里程计紧耦合*  
+  *7.3.3 双足步态生成：ZMP 稳定约束嵌入*  
 *7.4 协同机制设计：高频（200Hz）小脑与低频（5Hz）大脑通信*  
 *7.5 数据飞轮构建：真机部署→数据采集→模型迭代的闭环*  
 *7.6 本章代码：gRPC 双模型通信示例*
@@ -164,22 +164,22 @@ graph TD
 ### **Chapter 8: 场景化应用实战** `chapter8.md`
 
 *8.1 基础场景实现：人形跟踪*  
-&nbsp;&nbsp;*8.1.1 数据准备：行人重识别数据集构建*  
-&nbsp;&nbsp;*8.1.2 算法选型：ByteTrack + OSNet 嵌入*  
-&nbsp;&nbsp;*8.1.3 轨迹平滑：卡尔曼滤波参数调优*  
+  *8.1.1 数据准备：行人重识别数据集构建*  
+  *8.1.2 算法选型：ByteTrack + OSNet 嵌入*  
+  *8.1.3 轨迹平滑：卡尔曼滤波参数调优*  
 *8.2 基础场景实现：人脸注册与导航*  
-&nbsp;&nbsp;*8.2.1 人脸库构建：milvus 向量数据库配置*  
-&nbsp;&nbsp;*8.2.2 注册流程：近场/远场多姿态采集*  
-&nbsp;&nbsp;*8.2.3 导航策略：社交距离（1.5m）动态维持*  
+  *8.2.1 人脸库构建：milvus 向量数据库配置*  
+  *8.2.2 注册流程：近场/远场多姿态采集*  
+  *8.2.3 导航策略：社交距离（1.5m）动态维持*  
 *8.3 基础场景实现：静态避障*  
-&nbsp;&nbsp;*8.3.1 地图构建：VoxelGrid 滤波参数*  
-&nbsp;&nbsp;*8.3.2 避障逻辑：人工势场法改进*  
+  *8.3.1 地图构建：VoxelGrid 滤波参数*  
+  *8.3.2 避障逻辑：人工势场法改进*  
 *8.4 进阶场景实现：多目标社交导航*  
-&nbsp;&nbsp;*8.4.1 场景理解：行人轨迹预测（Social-LSTM*  
-&nbsp;&nbsp;*8.4.2 路径优化：考虑社交舒适度的 cost map*  
+  *8.4.1 场景理解：行人轨迹预测（Social-LSTM*  
+  *8.4.2 路径优化：考虑社交舒适度的 cost map*  
 *8.5 进阶场景实现：动态环境在线适应*  
-&nbsp;&nbsp;*8.5.1 快速重定位：NetVLAD 全局描述子*  
-&nbsp;&nbsp;*8.5.2 地图更新：局部子图增量替换*  
+  *8.5.1 快速重定位：NetVLAD 全局描述子*  
+  *8.5.2 地图更新：局部子图增量替换*  
 *8.6 本章代码：ROS2 Navigation2 插件开发*
 
 ---
@@ -188,8 +188,8 @@ graph TD
 
 *9.1 评测指标设计：SR、SPL、DTW、Social Compliance*  
 *9.2 仿真评测平台：Habitat 3.0 配置与改造*  
-&nbsp;&nbsp;*9.2.1 人形机器人 URDF 模型导入*  
-&nbsp;&nbsp;*9.2.2 传感器仿真：相机噪声与 IMU 漂移建模*  
+  *9.2.1 人形机器人 URDF 模型导入*  
+  *9.2.2 传感器仿真：相机噪声与 IMU 漂移建模*  
 *9.3 真机测试方案：A/B 测试分流与灰度发布*  
 *9.4 错误案例分析：基于 EMAP 的可解释性诊断*  
 *9.5 数据迭代策略：主动学习筛选难例*  
