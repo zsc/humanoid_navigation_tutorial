@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>人形机器人室内导航系统：从数据到算法的完整实践</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item active" >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">人形机器人室内导航系统：从数据到算法的完整实践</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 1: 系统架构与问题定义</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章：数据采集与治理：从 Recipe 到可信赖的训练集</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 3: 传统导航方案：SLAM + 规划</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第四章：多模态感知系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第五章：1B 参数模型方案：在资源受限下的高效导航</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 6: 10B 参数模型方案：追求泛化与涌现能力的上限</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第七章：VLA 大小脑协同架构：从语义理解到运动生成</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第八章：场景化应用实战：从代码到具身智能</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第九章: 评测体系与迭代优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第十章: 未来展望与开源生态</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="_1">人形机器人室内导航系统：从数据到算法的完整实践</h1>
+<p><strong>版本</strong>: v0.1.0<br />
+<strong>目标读者</strong>: 资深AI科学家、中厂 infra 工程师<br />
+<strong>代码仓库</strong>: <a href="https://github.com/humanoid-nav/humanoid-navigation-tutorial">https://github.com/humanoid-nav/humanoid-navigation-tutorial</a><br />
+<strong>许可证</strong>: Apache 2.0</p>
+<hr />
+<h2 id="_2">教程简介</h2>
+<p>本教程系统性地构建人形机器人在复杂室内环境下的导航能力，覆盖<strong>数据采集与治理→算法设计→场景落地</strong>的全链路。不讨论训练调参与硬件部署，聚焦于<strong>数据 recipe 设计、算法架构选型、多模态融合策略</strong>三大核心。提供 <strong>1B 参数轻量方案</strong> 与 <strong>10B 参数高性能方案</strong> 两套可落地的算法栈，并深度解析最新的 VLA（Vision-Language-Action）大小脑协同架构。</p>
+<hr />
+<h2 id="_3">前置要求</h2>
+<ul>
+<li>精通 Python/C++，熟悉分布式数据处理（Spark/Flink/Beam）</li>
+<li>深入理解 Transformer、ViT、Diffusion 等现代架构</li>
+<li>有实际 ML 项目数据管线搭建经验</li>
+<li>熟悉 ROS2 或类似机器人中间件基本概念</li>
+<li>具备多摄像头系统标定与同步基础知识</li>
+</ul>
+<hr />
+<h2 id="_4">教程架构</h2>
+<p>本教程采用 <strong>"数据驱动算法、算法反哺数据"</strong> 的螺旋式结构，共 <strong>10 个核心章节 + 3 个附录</strong>，所有代码示例可直接在 JupyterHub 环境中运行。</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">graph</span><span class="w"> </span><span class="nt">TD</span>
+<span class="w">    </span><span class="nt">A</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">1</span><span class="p">:</span><span class="w"> </span><span class="nx">系统架构</span><span class="cp">]</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">B</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">2</span><span class="p">:</span><span class="w"> </span><span class="nx">数据采集与治理</span><span class="cp">]</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">B</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">C</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">3</span><span class="p">:</span><span class="w"> </span><span class="nx">传统导航方案</span><span class="cp">]</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">B</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">D</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">4</span><span class="p">:</span><span class="w"> </span><span class="nx">多模态感知</span><span class="cp">]</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">C</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">E</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">5</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="nx">B</span><span class="w"> </span><span class="nx">参数模型</span><span class="cp">]</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">D</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">E</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">C</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">F</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">6</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="nx">B</span><span class="w"> </span><span class="nx">参数模型</span><span class="cp">]</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">D</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">F</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">E</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">G</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">7</span><span class="p">:</span><span class="w"> </span><span class="nx">VLA</span><span class="w"> </span><span class="nx">大小脑架构</span><span class="cp">]</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">F</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">G</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">G</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">H</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">8</span><span class="p">:</span><span class="w"> </span><span class="nx">场景化实战</span><span class="cp">]</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">H</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">I</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">9</span><span class="p">:</span><span class="w"> </span><span class="nx">评测与迭代</span><span class="cp">]</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">I</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">B</span><span class="o">;</span>
+<span class="w">    </span><span class="nt">I</span><span class="w"> </span><span class="nt">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nt">J</span><span class="cp">[</span><span class="nx">Chapter</span><span class="w"> </span><span class="mi">10</span><span class="p">:</span><span class="w"> </span><span class="nx">未来展望</span><span class="cp">]</span><span class="o">;</span>
+</code></pre></div>
+
+<hr />
+<h2 id="_5">章节列表</h2>
+<h3 id="chapter-1-chapter1md"><strong>Chapter 1: 系统架构与问题定义</strong> <code>chapter1.md</code></h3>
+<p><em>1.1 人形导航的核心挑战：双足动态平衡 vs 导航语义理解</em><br />
+<em>1.2 技术路线演进：从 SLAM → OCC → VLA 的范式转移</em><br />
+<em>1.3 整体架构设计：感知-决策-控制三层解耦</em><br />
+<em>1.4 1B vs 10B 方案对比：延迟、精度、泛化性三角权衡</em><br />
+<em>1.5 数据-算法协同设计：Recipe 驱动的开发模式</em><br />
+<em>1.6 本章小结：选型决策树</em></p>
+<hr />
+<h3 id="chapter-2-chapter2md"><strong>Chapter 2: 数据采集与治理</strong> <code>chapter2.md</code></h3>
+<p><em>2.1 数据需求矩阵：导航任务 vs 数据模态映射表</em><br />
+<em>2.2 Recipe 设计方法论：从场景空间到数据采集卡片</em><br />
+<em>2.3 自采硬件方案：多摄同步时序对齐（FPGA .timestamp 方案）</em><br />
+<em>2.4 开源数据集整合策略：ScanNet/HM3D/ARKitScenes 清洗规则</em><br />
+<em>2.5 YouTube/UGC 数据爬取管线</em><br />
+<em>2.5.1 法律合规与 robots.txt 解析</em><br />
+<em>2.5.2 yt-dlp 高级用法：4K/60fps/多音轨下载</em><br />
+<em>2.5.3 视频质量过滤：BRISQUE/NIQE 自动化评分</em><br />
+<em>2.5.4 场景分类器：ResNet50 筛选室内导航相关视频</em><br />
+<em>2.6 数据合成管线：Unreal Engine 5 + Houdini 程序化生成</em><br />
+<em>2.6.1 3D 资产库构建：SketchFab API 批量下载与格式统一</em><br />
+<em>2.6.2 相机轨迹生成：Bézier 曲线 + 物理合理性约束</em><br />
+<em>2.6.3 光照与材质随机化域随机化（Domain Randomization）</em><br />
+<em>2.7 视频→轨迹数据集：稠密 SLAM 重建 + 人工标注修正</em><br />
+<em>2.7.1 ORB-SLAM3 参数调优：人形抖动场景</em><br />
+<em>2.7.2 COLMAP 后处理：闭环检测与全局 BA</em><br />
+<em>2.7.3 人工标注工具：基于 napari 的轨迹精修 GUI</em><br />
+<em>2.8 多摄视频处理：时间同步±5ms 精度保障</em><br />
+<em>2.8.1 硬件同步：PTP/gPTP 协议配置</em><br />
+<em>2.8.2 软件同步：音频 cross-correlation 对齐</em><br />
+<em>2.8.3 多摄标定：Kalibr 鱼眼/广角联合标定流程</em><br />
+<em>2.9 脏数据过滤方案</em><br />
+<em>2.9.1 运动模糊检测：基于光流熵的阈值分割</em><br />
+<em>2.9.2 重复帧检测： perceptual hashing (dHash) 去重</em><br />
+<em>2.9.3 异常轨迹过滤：RANSAC 拟合 + 加速阈值</em><br />
+<em>2.9.4 隐私合规过滤：YOLOv8-face 人脸检测与模糊</em><br />
+<em>2.10 数据版本管理：DVC + LakeFS 实践</em><br />
+<em>2.11 数据质量看板：Granatica + Great Expectations 配置</em><br />
+<em>2.12 本章代码：完整的 ETL pipeline（Airflow DAG 示例）</em></p>
+<hr />
+<h3 id="chapter-3-slam-chapter3md"><strong>Chapter 3: 传统导航方案：SLAM + 规划</strong> <code>chapter3.md</code></h3>
+<p><em>3.1 视觉 SLAM 选型：ORB-SLAM3 vs VINS-Fusion 对比</em><br />
+<em>3.2 激光雷达 SLAM：FAST-LIO2 点云去畸变实战</em><br />
+<em>3.3 多传感器融合：IEKF 与因子图优化</em><br />
+<em>3.4 栅格地图构建：动态障碍物的 ray casting 更新</em><br />
+<em>3.5 路径规划：A</em>、RRT<em>、混合 A</em> 参数调优<em><br />
+</em>3.6 局部避障：TEB 与 DWA 在人形约束下的改造<em><br />
+</em>3.7 本章小结：传统方案的极限与破局点*</p>
+<hr />
+<h3 id="chapter-4-chapter4md"><strong>Chapter 4: 多模态感知系统</strong> <code>chapter4.md</code></h3>
+<p><em>4.1 人形检测与跟踪：ByteTrack 与 StrongSORT 对比</em><br />
+<em>4.2 人脸注册：FaceNet 嵌入 + FAISS 百万级检索</em><br />
+<em>4.3 人体关键点检测：OpenPifPaf vs RTMPose 部署</em><br />
+<em>4.4 Occupancy Network 原理与实现</em><br />
+<em>4.4.1 三视角投影机制：BEV/TPV/RV 特征融合</em><br />
+<em>4.4.2 稀疏卷积加速：Minkowski Engine 实战</em><br />
+<em>4.4.3 动态 occupancy 流：Scene Flow 嵌入</em><br />
+<em>4.5 多摄像头融合：IPM 与 attention 机制对比</em><br />
+<em>4.6 时序建模：3D CNN vs Swin Transformer</em><br />
+<em>4.7 感知结果的后处理：DBSCAN 聚类 + NMS 优化</em><br />
+<em>4.8 本章代码：实时感知管线（PyTorch + TensorRT）</em></p>
+<hr />
+<h3 id="chapter-5-1b-chapter5md"><strong>Chapter 5: 1B 参数模型方案</strong> <code>chapter5.md</code></h3>
+<p><em>5.1 模型架构设计：MobileViT + LSTM 轻量组合</em><br />
+<em>5.2 视觉编码器：EfficientNetV2 改造指南</em><br />
+<em>5.3 运动规划解码器：Diffusion Policy 微型化</em><br />
+<em>5.4 数据配比策略：真实数据 / 合成数据 / 开源数据 = 5:3:2</em><br />
+<em>5.5 知识蒸馏：从 10B 模型蒸馏到 1B</em><br />
+<em>5.6 量化与剪枝：INT8 量化感知训练</em><br />
+<em>5.7 本章小结：1B 模型的精度天花板与工程取舍</em></p>
+<hr />
+<h3 id="chapter-6-10b-chapter6md"><strong>Chapter 6: 10B 参数模型方案</strong> <code>chapter6.md</code></h3>
+<p><em>6.1 模架构设计：ViT-Large + Perceiver IO</em><br />
+<em>6.2 大规模视觉编码器：DINOv2 微调策略</em><br />
+<em>6.3 多任务学习框架：导航 + 检测 + 分割联合训练</em><br />
+<em>6.4 数据配比策略：千万级视频片段的 curriculum learning</em><br />
+<em>6.5 长时序建模：VideoMAE 预训练应用</em><br />
+<em>6.6 本章小结：10B 模型的数据饥渴与质量门槛</em></p>
+<hr />
+<h3 id="chapter-7-vla-chapter7md"><strong>Chapter 7: VLA 大小脑协同架构</strong> <code>chapter7.md</code></h3>
+<p><em>7.1 系统架构设计：大脑（7B VLM）+ 小脑（3B Diffusion Policy）</em><br />
+<em>7.2 "大脑"：高层语义决策模型</em><br />
+<em>7.2.1 LLaVA-1.5 改造：视觉指令微调</em><br />
+<em>7.2.2 Scene Graph 生成：OpenVocab 检测</em><br />
+<em>7.2.3 导航指令解析：CodeLlama 生成中间代码</em><br />
+<em>7.3 "小脑"：底层运动控制网络</em><br />
+<em>7.3.1 Diffusion Policy 架构：DDPM 改造为流匹配</em><br />
+<em>7.3.2 IMU 融合：加速度计与视觉里程计紧耦合</em><br />
+<em>7.3.3 双足步态生成：ZMP 稳定约束嵌入</em><br />
+<em>7.4 协同机制设计：高频（200Hz）小脑与低频（5Hz）大脑通信</em><br />
+<em>7.5 数据飞轮构建：真机部署→数据采集→模型迭代的闭环</em><br />
+<em>7.6 本章代码：gRPC 双模型通信示例</em></p>
+<hr />
+<h3 id="chapter-8-chapter8md"><strong>Chapter 8: 场景化应用实战</strong> <code>chapter8.md</code></h3>
+<p><em>8.1 基础场景实现：人形跟踪</em><br />
+<em>8.1.1 数据准备：行人重识别数据集构建</em><br />
+<em>8.1.2 算法选型：ByteTrack + OSNet 嵌入</em><br />
+<em>8.1.3 轨迹平滑：卡尔曼滤波参数调优</em><br />
+<em>8.2 基础场景实现：人脸注册与导航</em><br />
+<em>8.2.1 人脸库构建：milvus 向量数据库配置</em><br />
+<em>8.2.2 注册流程：近场/远场多姿态采集</em><br />
+<em>8.2.3 导航策略：社交距离（1.5m）动态维持</em><br />
+<em>8.3 基础场景实现：静态避障</em><br />
+<em>8.3.1 地图构建：VoxelGrid 滤波参数</em><br />
+<em>8.3.2 避障逻辑：人工势场法改进</em><br />
+<em>8.4 进阶场景实现：多目标社交导航</em><br />
+<em>8.4.1 场景理解：行人轨迹预测（Social-LSTM</em><br />
+<em>8.4.2 路径优化：考虑社交舒适度的 cost map</em><br />
+<em>8.5 进阶场景实现：动态环境在线适应</em><br />
+<em>8.5.1 快速重定位：NetVLAD 全局描述子</em><br />
+<em>8.5.2 地图更新：局部子图增量替换</em><br />
+<em>8.6 本章代码：ROS2 Navigation2 插件开发</em></p>
+<hr />
+<h3 id="chapter-9-chapter9md"><strong>Chapter 9: 评测体系与迭代优化</strong> <code>chapter9.md</code></h3>
+<p><em>9.1 评测指标设计：SR、SPL、DTW、Social Compliance</em><br />
+<em>9.2 仿真评测平台：Habitat 3.0 配置与改造</em><br />
+<em>9.2.1 人形机器人 URDF 模型导入</em><br />
+<em>9.2.2 传感器仿真：相机噪声与 IMU 漂移建模</em><br />
+<em>9.3 真机测试方案：A/B 测试分流与灰度发布</em><br />
+<em>9.4 错误案例分析：基于 EMAP 的可解释性诊断</em><br />
+<em>9.5 数据迭代策略：主动学习筛选难例</em><br />
+<em>9.6 本章代码：评测流水线（Weights &amp; Biases 集成）</em></p>
+<hr />
+<h3 id="chapter-10-chapter10md"><strong>Chapter 10: 未来展望与开源生态</strong> <code>chapter10.md</code></h3>
+<p><em>10.1 技术趋势：World Model 在导航中的应用</em><br />
+<em>10.2 多智能体协同：分布式导航系统</em><br />
+<em>10.3 行业应用：展厅导览、家庭服务、安防巡检</em><br />
+<em>10.4 开源社区建设：数据贡献标准与模型协议</em><br />
+<em>10.5 本章小结：从 demo 到产品的最后一公里</em></p>
+<hr />
+<h2 id="_6">附录</h2>
+<h3 id="appendix-a-appendix_amd"><strong>Appendix A: 工具链快速索引</strong> <code>appendix_a.md</code></h3>
+<p><em>A.1 数据采集：rsync, FFmpeg, librealsense</em><br />
+<em>A.2 数据处理：Open3D, PyTorch3D, Pandas</em><br />
+<em>A.3 模型开发：PyTorch, Huggingface, TRT-LLM</em><br />
+<em>A.4 仿真测试：Habitat, Isaac Sim, Gazebo</em><br />
+<em>A.5 版本管理：DVC, LakeFS, W&amp;B</em></p>
+<hr />
+<h3 id="appendix-b-appendix_bmd"><strong>Appendix B: 术语表</strong> <code>appendix_b.md</code></h3>
+<ul>
+<li>occupancy grid, cost map, VLA, HD Map, Social Navigation...*</li>
+</ul>
+<hr />
+<h3 id="appendix-c-appendix_cmd"><strong>Appendix C: 参考文献与数据集</strong> <code>appendix_c.md</code></h3>
+<p><em>C.1 学术论文列表（200+ 篇）</em><br />
+<em>C.2 开源数据集整合表（100+ 个）</em><br />
+<em>C.3 商用数据集采购指南</em></p>
+<hr />
+<h2 id="_7">如何贡献</h2>
+<p>欢迎通过 GitHub Pull Request 提交：</p>
+<ol>
+<li><strong>数据贡献</strong>：按 <code>chapter2.md</code> 中 Recipe 格式提交新场景数据</li>
+<li><strong>代码优化</strong>：各章节代的性能优化与 bug 修复</li>
+<li><strong>案例补充</strong>：新增场景化应用实战（需附带完整数据与评测）</li>
+</ol>
+<hr />
+<h2 id="_8">许可证</h2>
+<p>本教程内容采用 <strong>CC BY-NC-SA 4.0</strong> 知识共享协议，代码采用 <strong>Apache 2.0</strong> 协议。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter1.html" class="nav-link next">Chapter 1: 系统架构与问题定义 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

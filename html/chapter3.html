@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 3: 传统导航方案：SLAM + 规划</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">人形机器人室内导航系统：从数据到算法的完整实践</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 1: 系统架构与问题定义</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第2章：数据采集与治理：从 Recipe 到可信赖的训练集</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 3: 传统导航方案：SLAM + 规划</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第四章：多模态感知系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第五章：1B 参数模型方案：在资源受限下的高效导航</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 6: 10B 参数模型方案：追求泛化与涌现能力的上限</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第七章：VLA 大小脑协同架构：从语义理解到运动生成</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第八章：场景化应用实战：从代码到具身智能</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第九章: 评测体系与迭代优化</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第十章: 未来展望与开源生态</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-3-slam">Chapter 3: 传统导航方案：SLAM + 规划</h1>
+<h2 id="1">1. 开篇段落</h2>
+<p>在本章中，我们将深入探讨人形机器人室内导航的经典技术栈：<strong>即时定位与地图构建（Simultaneous Localization and Mapping, SLAM）</strong> 与 <strong>路径规划（Path Planning）</strong>。尽管最新的端到端学习方案（如第七章将要讨论的VLA）正引领着范式革命，但深刻理解并熟练掌握传统方案，是构建任何一个高可靠、可调试、可部署的导航系统的绝对基石。这些经典方法论提供了一个确定性的、可解释的框架，在数据稀疏或模型泛化性不足的场景下，它们是保障系统下限的“安全网”。本章的目标是让读者具备为特定硬件（如不同视场角的摄像头、不同线束的激光雷达和环境（如弱纹理走廊、高动态人流商场），在主流传统算法中进行深度权衡与选型，理解多传感器融合背后的数学本质，并掌握如何将通用的规划算法针对人形机器人独特的运动学与动力学约束进行“魔改”，以实现稳定、拟人的运动。</p>
+<h2 id="2">2. 文字论述</h2>
+<p>传统导航框架是一个高度模块化的解耦系统，逻辑清晰，便于独立优化和调试。其核心流程可以概括为：<strong>感知世界（SLAM/Localization）→ 理解世界（Mapping）→ 做出决策（Global Planning）→ 执行决策（Local Planning）</strong>。</p>
+<h3 id="31-slam-orb-slam3-vs-vins-fusion">3.1 视觉 SLAM 选型：ORB-SLAM3 vs VINS-Fusion</h3>
+<p>视觉SLAM（vSLAM）以其低成本和丰富的环境语义信息成为主流选择。然而，人形机器人的行走姿态（头部晃动、步态周期性运动）对vSLAM算法的鲁棒性提出了严峻挑战。</p>
+<ul>
+<li><strong>ORB-SLAM3</strong>:<ul>
+<li><strong>工作原理</strong>: ORB-SLAM3是一个基于稀疏特征点的完整SLAM系统。其核心流程包括：<ol>
+<li><strong>跟踪 (Tracking)</strong>: 提取当前帧的ORB特征，与上一帧或地图中的特征点进行匹配，通过最小化重投影误差来估计初步的相机位姿。</li>
+<li><strong>局部建图 (Local Mapping)</strong>: 将新的关键帧插入到局部地图中，通过局部捆绑调整（Local Bundle Adjustment, BA）优化一小部分相关联的关键帧位姿和地图点。</li>
+<li><strong>回环检测 (Loop Closing)</strong>: 使用词袋模型（DBoW2）进行大规模场景识别，检测相机是否回到先前经过的位置。一旦检测到回环，进行位姿图优化和全局BA，以消除累积漂移。</li>
+</ol>
+</li>
+<li><strong>数据流</strong>:</li>
+</ul>
+</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="o">+--------------+</span><span class="w">     </span><span class="o">+-------------------+</span><span class="w">     </span><span class="o">+-----------------+</span>
+<span class="o">|</span><span class="w">  </span><span class="n">RGB</span><span class="o">-</span><span class="n">D</span><span class="o">/</span><span class="n">Stereo</span><span class="o">|</span><span class="w"> </span><span class="o">--&gt;</span><span class="w"> </span><span class="o">|</span><span class="w">   </span><span class="n">Frame</span><span class="w"> </span><span class="n">Tracker</span><span class="w">   </span><span class="o">|</span><span class="w"> </span><span class="o">--&gt;</span><span class="w"> </span><span class="o">|</span><span class="w">  </span><span class="kr">Local</span><span class="w"> </span><span class="n">Mapping</span><span class="w">  </span><span class="o">|</span>
+<span class="o">|</span><span class="w">  </span><span class="o">/</span><span class="n">Mono</span><span class="w"> </span><span class="n">Frame</span><span class="w"> </span><span class="o">|</span><span class="w">     </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">Initial</span><span class="w"> </span><span class="n">Pose</span><span class="w"> </span><span class="n">Est</span><span class="p">)</span><span class="o">|</span><span class="w">     </span><span class="o">|</span><span class="w">  </span><span class="p">(</span><span class="kr">Local</span><span class="w"> </span><span class="n">BA</span><span class="p">)</span><span class="w">     </span><span class="o">|</span>
+<span class="o">+--------------+</span><span class="w">     </span><span class="o">+-------------------+</span><span class="w">     </span><span class="o">+-------+---------+</span>
+<span class="w">                                                     </span><span class="o">|</span>
+<span class="w">                                                     </span><span class="n">v</span>
+<span class="w">                                           </span><span class="o">+---------+---------+</span>
+<span class="w">                                           </span><span class="o">|</span><span class="w"> </span><span class="nf">Loop</span><span class="w"> </span><span class="n">Closing</span><span class="w">      </span><span class="o">|</span>
+<span class="w">                                           </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">Pose</span><span class="w"> </span><span class="nf">Graph</span><span class="w"> </span><span class="kr">Opt</span><span class="p">.)</span><span class="w"> </span><span class="o">|</span>
+<span class="w">                                           </span><span class="o">+-------------------+</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">*</span>   **人形机器人适配性**:
+    <span class="k">*</span>   **优点**: 强大的重定位和多地图管理能力，非常适合需要长期驻留和记忆多个区域的家庭服务场景。IMU的紧耦合模式（视觉惯性）显著增强了其对人形机器人行走时头部晃动的鲁棒性。
+    <span class="k">*</span>   **缺点**: 在长直、缺乏纹理的走廊或大面积白墙环境下，特征点数量骤减，容易跟踪失败。尽管有IMU辅助，但本质上仍依赖于视觉特征的稳定性。
+</code></pre></div>
+
+<ul>
+<li>
+<p><strong>VINS-Fusion</strong>:</p>
+<ul>
+<li><strong>工作原理</strong>: VINS-Fusion是一种顶级的紧耦合视觉惯性里程计（VIO），其核心在于滑动窗口内的非线性优化。<ol>
+<li><strong>IMU预积分 (IMU Pre-integration)</strong>: 在两个连续的视觉关键帧之间，存在大量高频（通常200Hz-1000Hz）的IMU读数。VINS将这些读数在一个局部坐标系下进行积分，得到一个相对运动的约束，该约束与IMU的偏置（bias）无关。</li>
+<li><strong>滑动窗口优化</strong>: 维护一个包含最新几个关键帧位姿、速度、IMU偏置以及3D地图点的状态向量。构建一个代价函数，其残差项包括：IMU预积分误差、视觉重投影误差、以及边缘化（Marginalization）保留的先验信息。通过Ceres或g2o等优化库求解该最小二乘问题。</li>
+</ol>
+</li>
+<li>
+<p><strong>数学核心</strong>:
+    滑动窗口内的优化目标函数可以表示为：
+    $$ \min_{\mathcal{X}} \left\{ ||r_p - H_p \mathcal{X}||^2 + \sum_{k \in S} ||r_{\mathcal{B}}(\hat{z}_{b_k}^{b_{k+1}}, \mathcal{X})||^2_{\Sigma_{\mathcal{B}}} + \sum_{(l,j) \in C} ||r_{\mathcal{C}}(\hat{z}_l^{c_j}, \mathcal{X})||^2_{\Sigma_{\mathcal{C}}} \right\} $$
+其中，$||r_p - H_p \mathcal{X}||^2$ 是来自边缘化的先验信息，$r_{\mathcal{B}}$ 是IMU预积分残差，$r_{\mathcal{C}}$ 是视觉重投影残差。</p>
+</li>
+<li>
+<p><strong>人形机器人适配性</strong>:</p>
+<ul>
+<li><strong>优点</strong>: 对高动态运动（如快速转头、行走颠簸）的鲁棒性极强。即使在短时弱纹理区域，高频IMU也能提供可靠的运动估计，确保轨迹的连续性。这是其作为人形机器人高频里程计源的首选原因。</li>
+<li><strong>缺点</strong>: 其自身的回环模块相对ORB-SLAM3较弱，作为纯里程计长时间运行会不可避免地产生漂移。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p><strong>Rule-of-thumb</strong>:</p>
+<blockquote>
+<p>不要试图用一种vSLAM算法包打天下。最佳工程实践是构建一个<strong>双层定位系统</strong>：</p>
+<ol>
+<li><strong>高频里程计层 (Odometry Layer)</strong>: 使用 <strong>VINS-Fusion</strong> 提供20Hz以上的高频、平滑、鲁棒的相对位姿估计。这是局部规划器和运动控制器的直接输入。</li>
+<li><strong>低频全局定位层 (Global Localization Layer)</strong>: 使用 <strong>ORB-SLAM3</strong> 或一个基于激光雷达的SLAM系统（见下节）在后台运行（1-2Hz）。当检测到回环或在先验地图中重定位时，它会计算出一个全局校正量，用于修正高频里程计层的累积漂移。</li>
+</ol>
+</blockquote>
+<h3 id="32-slamfast-lio2">3.2 激光雷达 SLAM：FAST-LIO2 点云去畸变实战</h3>
+<p>对于追求高精度的应用，激光雷达（LiDAR）是不可或缺的。人形机器人行走时，其躯干存在复杂的6自由度运动，这使得激光雷达点云的运动畸变问题尤为突出。</p>
+<ul>
+<li><strong>运动畸变深度解析</strong>:
+    假设一个16线激光雷达，扫描频率为10Hz。完成一圈360度扫描需要100ms。在这100ms内，人形机器人可能已经向前迈了半步，同时身体有轻微的倾斜和旋转。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>时间 t=0ms (扫描开始)      时间 t=50ms (扫描一半)      时间 t=100ms (扫描结束)
+Pose_0 = (x,y,z,r,p,y)    Pose_1 = (x+dx,...)         Pose_2 = (x+2dx,...)
+
+      <span class="k">*</span> (点1)
+                                <span class="k">*</span> (点k)
+                                                          <span class="k">*</span> (点N)
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>如果不去畸变，算法会错误地认为点1、点k、点N都是在同一个位姿（如Pose_0）下观测到的，这会直接导致地图构建错误（直墙变弯）和定位失败。
+</code></pre></div>
+
+<ul>
+<li>
+<p><strong>FAST-LIO2 的迭代卡尔曼滤波框架</strong>:
+    FAST-LIO2 使用<strong>迭代误差状态卡尔曼滤波器 (Iterated Error State Kalman Filter, IESKF)</strong> 实现了点云去畸变和状态估计的紧耦合。</p>
+<ol>
+<li><strong>状态传播</strong>: 利用高频IMU数据，通过运动学方程向前积分，预测机器人在每个激光点采样时刻的位姿。</li>
+<li><strong>残差计算</strong>: 对于一帧新扫描到的点云，利用预测的位姿将其投影到地图中，并寻找最近邻的平面或边缘。计算每个点到其对应平面的距离，这个距离就是残差。</li>
+<li><strong>迭代优化</strong>: FAST-LIO2的创新之处在于，它将这一帧点云的所有残差构建成一个大的最小二乘问题，并<strong>迭代地更新当前帧的运动</strong>，而不是像传统EKF那样只更新一次。每次迭代，它都会用更新后的运动重新计算点的位置和残差，直至收敛。这个过程等价于求解一个高斯-牛顿优化问题，从而获得了比传统EKF更高的精度。</li>
+<li><strong>状态更新</strong>: 迭代优化收敛后，得到的状态更新量被用于修正卡尔曼滤波器的状态。</li>
+</ol>
+</li>
+</ul>
+<p><strong>Rule-of-thumb</strong>:</p>
+<blockquote>
+<p>对于人形机器人，任何不进行运动去畸变的激光雷达SLAM算法都是不可用的。选择 <strong>FAST-LIO2</strong> 或 <strong>LIO-SAM</strong> 等紧耦合方案是硬性要求。硬件层面，确保IMU与激光雷达之间的时间同步达到亚毫秒级精度（使用PTP或硬件触发），并且外参（旋转和平移）标定误差在毫米和0.1度级别。</p>
+</blockquote>
+<h3 id="33-iekf">3.3 多传感器融合：IEKF 与因子图优化</h3>
+<p>融合视觉、激光、IMU等多种信息源，是获得鲁棒且精确状态估计的唯一途径。</p>
+<ul>
+<li><strong>IEKF (Iterative Extended Kalman Filter)</strong>:<ul>
+<li><strong>流程</strong>:<ol>
+<li><strong>预测 (Predict)</strong>:
+$$ \hat{x}_{k|k-1} = f(\hat{x}_{k-1|k-1}, u_k) $$
+    $$ P_{k|k-1} = F_k P_{k-1|k-1} F_k^T + Q_k $$</li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+<ol start="2">
+<li><strong>更新 (Update)</strong>:
+$$ K_k = P_{k|k-1} H_k^T (H_k P_{k|k-1} H_k^T + R_k)^{-1} $$
+            $$ \hat{x}_{k|k} = \hat{x}_{k|k-1} + K_k (z_k - h(\hat{x}_{k|k-1})) $$
+            $$ P_{k|k} = (I - K_k H_k) P_{k|k-1} $$</li>
+</ol>
+<ul>
+<li>
+<p><strong>应用场景</strong>: 非常适合作为高频（例如100-200Hz）的实时状态估计器，融合IMU和VIO/LIO的输出，为底层控制器提供平滑的位姿。</p>
+</li>
+<li>
+<p><strong>因子图优化 (Factor Graph Optimization)</strong>:</p>
+<ul>
+<li><strong>图示</strong>:
+    一个简单的SLAM因子图可能如下所示，其中圆圈是位姿变量节点，方块是因子（约束）节点。</li>
+</ul>
+</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="c">(x0)</span><span class="nb">-----</span><span class="k">[</span><span class="c">z_odom_1</span><span class="k">]</span><span class="nb">-----</span><span class="c">(x1)</span><span class="nb">-----</span><span class="k">[</span><span class="c">z_odom_2</span><span class="k">]</span><span class="nb">-----</span><span class="c">(x2)</span><span class="nb">-----</span><span class="k">[</span><span class="c">z_odom_3</span><span class="k">]</span><span class="nb">-----</span><span class="c">(x3)</span>
+<span class="c"> |                                                                      |</span>
+<span class="c"> </span><span class="nb">+----------------------------</span><span class="k">[</span><span class="c">z_loop_closure</span><span class="k">]</span><span class="nb">--------------------------+</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="w">    </span><span class="n">其中</span><span class="w"> </span><span class="n n-Quoted">`z_odom`</span><span class="w"> </span><span class="n">是里程计因子，</span><span class="n n-Quoted">`z_loop_closure`</span><span class="w"> </span><span class="n">是回环检测因子。</span>
+
+<span class="o">*</span><span class="w">   </span><span class="o">**</span><span class="n">应用场景</span><span class="o">**:</span><span class="w"> </span><span class="n">作为系统的</span><span class="o">**</span><span class="n">后端（Backend）</span><span class="o">**</span><span class="n">，它不追求实时性，而是追求全局一致性。它以较低频率（例如每隔几秒或检测到回环时）处理一批关键帧和约束，对整个或一部分历史轨迹进行优化。优化结果可以用来修正前端EKF的漂移。</span>
+</code></pre></div>
+
+<p><strong>Rule-of-thumb</strong>:</p>
+<blockquote>
+<p>工业级导航系统几乎总是采用<strong>松耦合或紧耦合的双层融合架构</strong>。</p>
+<ul>
+<li><strong>前端 (Frontend)</strong>: 一个高频的 <strong>IEKF</strong> 或 <strong>VIO/LIO</strong>，提供实时、平滑但会漂移的位姿估计。</li>
+<li><strong>后端 (Backend)</strong>: 一个低频的 <strong>因子图优化器</strong>，负责维护全局地图和轨迹的一致性，消除前端的累积漂移。前端的漂移被后端校正后，整个坐标系会有一个跳变，需要平滑地应用到机器人当前位姿上，避免控制突变。</li>
+</ul>
+</blockquote>
+<h3 id="34-ray-casting">3.4 栅格地图构建：动态障碍物的 ray casting 更新</h3>
+<p>占据栅格地图（Occupancy Grid Map）传统路径规划算法的“画布”。</p>
+<ul>
+<li>
+<p><strong>Log-Odds 更新机制</strong>:
+    每个栅格单元 <code>c</code> 存储其被占据的对数几率 $L(c) = \log\frac{p(c=\text{occupied})}{1-p(c=\text{free})}$。</p>
+<ul>
+<li>一次测量 <code>z</code> 后，栅格的信念更新遵循贝叶斯法则：
+$$ L_t(c|z_{1:t}) = L_{t-1}(c|z_{1:t-1}) + L(c|z_t) $$</li>
+</ul>
+</li>
+<li>
+<p>$L(c|z_t)$ 是本次测量的逆传感器模型。例如，对于激光雷达：
+        *   <code>log_odds_hit</code>: 如果光束终点落在栅格 <code>c</code> 内，增加其 $L$ 值（例如 +0.85）。
+        *   <code>log_odds_miss</code>: 如果光束穿过栅格 <code>c</code>，减小其 $L$ 值（例如 -0.4）。</p>
+<ul>
+<li>这种增量式更新机制能够优雅地处理动态环境：一个移动的人留下的“占据”信念，会被后续穿过该区域的“自由”观测逐渐削弱，从而实现地图的动态更新。</li>
+</ul>
+</li>
+</ul>
+<h3 id="35-a-rrt-a">3.5 路径规划：A<em>, RRT</em>, 混合 A* 参数调优</h3>
+<ul>
+<li>
+<p><strong>A</strong>*:</p>
+<ul>
+<li><strong>核心公式</strong>: $f(n) = g(n) + h(n)$<ul>
+<li>$g(n)$: 从起点到节点 <code>n</code> 的实际代价。</li>
+<li>$h(n)$: 从节点 <code>n</code> 到终点的启发式代价（ admissible heuristic, 如欧氏距离或曼哈顿距离），它必须不大于真实代价。</li>
+</ul>
+</li>
+<li>适用于静态、结构化的环境，能保证找到最优路径（在栅格分辨率下）。</li>
+</ul>
+</li>
+<li>
+<p><strong>混合 A<em> (Hybrid A</em>)</strong>:</p>
+<ul>
+<li><strong>状态空间</strong>: 扩展到 $(x, y, \theta)$。这对于人形机器人至关重要，因为机器人在狭窄空间中需要精确控制自己的朝向来通过。</li>
+<li><strong>运动原语</strong>: A<em>的邻居节点是栅格的8个方向，而混合A</em>的“邻居”是通过模拟一组离散的控制输入（如：前进、左转前进、右转前进）在一定时间后达到的连续状态。</li>
+<li>这保证了生成的路径在<strong>运动学层面</strong>是可行的，避免了普通A*生成的路径中出现机器人无法执行的尖锐转角。</li>
+</ul>
+</li>
+</ul>
+<h3 id="36-teb-dwa">3.6 局部避障：TEB 与 DWA 在人形约束下的改造</h3>
+<p>局部规划器是导航系统中最考验工程技艺的部分，它直接决定了机器人动的流畅度和安全性。</p>
+<ul>
+<li>
+<p><strong>DWA (Dynamic Window Approach)</strong>:</p>
+<ul>
+<li>在由机器人动力学约束定义的速度窗口 $(v, \omega)$ 内进行密集采样。</li>
+<li>对每个采样速度模拟一小段轨迹。</li>
+<li>通过一个多目标代价函数对轨迹进行评分：
+$$ G(v, \omega) = \sigma (\alpha \cdot \text{heading}(v,\omega) + \beta \cdot \text{dist}(v,\omega) + \gamma \cdot \text{velocity}(v,\omega)) $$</li>
+</ul>
+</li>
+<li>
+<p><strong>TEB (Timed Elastic Band)</strong>:</p>
+<ul>
+<li>将路径表示为一系列随时间变化的位姿点，形成一个可优化的“橡皮筋”。</li>
+<li>通过g2o等图优化框架，最小化一个包含多个目标的代价函数，如：路径长度、与障碍物的距离、速度/加速度/角速度、违背运动学约束的程度等。</li>
+</ul>
+</li>
+</ul>
+<h4 id="_1"><strong>核心：针对人形机器人的深度改造</strong></h4>
+<p>直接套用轮式机器人的DWA/TEB是极其危险的。必须将人形机器人的独有约束深度整合进代价函数或优化约束中：</p>
+<ol>
+<li>
+<p><strong>ZMP稳定性约束 (ZMP Stability Constraint)</strong>:</p>
+<ul>
+<li><strong>零力矩点 (Zero Moment Point, ZMP)</strong> 是地面反作用力的合力作用点。为保持平衡，ZMP必须始终位于支撑多边形（Support Polygon，即当前支撑脚的脚底区域）内。</li>
+<li><strong>改造</strong>: 对于TEB/DWA中评估的每一条候选轨迹，都需要一个<strong>快速的动力学逆解模型</strong>来预测该轨迹所对应的ZMP位置。将ZMP到支撑多边形边界的距离作为一个关键的<strong>成本项</strong>。距离太近或出界，则赋予一个极大的（甚至是无穷大）的代价，从而在优化中直接剪掉这条不稳定的轨迹。</li>
+</ul>
+</li>
+<li>
+<p><strong>足迹规划可行性 (Footstep Planning Feasibility)</strong>:</p>
+<ul>
+<li>局部路径不是一条光滑的曲线，它最终必须被离散化为一系列左右交替的脚印。</li>
+<li><strong>改造</strong>: 候选轨迹的曲率和长度必须与步态生成器（Gait Generator）的能力相匹配。例如，一个曲率过大的转弯，人形机器人无法通过连续行走完成，必须规划成“原地踏步转身”。可以在代价函数中加入一项，惩罚那些难以被步态生成器跟踪的轨迹。更高级的做法是，局部规划器直接输出一系列<strong>可行的足迹点</strong>，而不仅仅是一条线。</li>
+</ul>
+</li>
+<li>
+<p><strong>全身碰撞模型 (Full-body Collision Model)</strong>:</p>
+<ul>
+<li>人形机器人不是一个2D圆柱体。在通过狭窄门框或躲避桌椅时，其手臂、肩膀、背包都可能发生碰撞。</li>
+<li><strong>改造</strong>: 代价地图（Costmap）不能只考虑机器人的2D足迹。需要将机器人的3D模型（或其凸包）投影到2D地图上，形成一个更复杂、更保守的碰撞区域。或者，在TEB的优化中，为机器人的多个关键点（如手肘、肩膀）添加与障碍物的距离约束。</li>
+</ul>
+</li>
+</ol>
+<h2 id="3">3. 本章小结</h2>
+<p>传统导航方案是一个经过数十年工业验证的、可靠的分层系统，其核心思想是<strong>“分而治之”</strong>。</p>
+<ul>
+<li><strong>定位核心</strong>: 采用<strong>VIO/LIO + IMU紧耦合</strong>作为高频里程计，结合<strong>后端因子图优化</strong>进行全局漂移修，是兼顾实时性与全局一致性的黄金组合。</li>
+<li><strong>建图核心</strong>: <strong>占据栅格地图</strong>及其<strong>Log-Odds更新</strong>机制是处理动态环境的标准范式。</li>
+<li><strong>规划核心</strong>: <strong>混合A</strong><em>等算法生成运动学上合理的全局路径。而局部规划器如</em><em>TEB/DWA</em><em>的成功，完全取决于是否能将其优化目标与人形机器人的</em><em>动力学本质（ZMP稳定）、运动学特性（步态生成）和物理形态（全身碰撞）</em>*进行深度绑定。忽略这些改造，任何导航方案都只是空中楼阁。</li>
+</ul>
+<h2 id="4-gotchas">4. 常见陷阱与错误 (Gotchas)</h2>
+<ol>
+<li><strong>致命的时间戳不同步</strong>: 在紧耦合系统中，IMU和视觉/激光雷达之间哪怕是几个毫秒的稳定延迟或抖动，都会导致滤波器协方差矩阵计算错误，最终状态估计迅速发散。<strong>解决方案</strong>: 必须使用硬件同步（如PTP协议）或精确的离线标定工具来补偿软件时间戳的延迟。</li>
+<li><strong>“差不多就行”的外参标定</strong>: IMU与相机之间1度的旋转误，在VIO运行一分钟后可能导致数米的定位漂移。<strong>解决方案</strong>: 使用专业标定工具（如Kalibr），在各种运动模式下（慢速、快速、多旋转）采集数据，确保标定结果的重投影误差足够低。</li>
+<li><strong>局部规划器的“调参地狱”</strong>: 在狭窄和开阔环境中表现良好的DWA/TEB参数集可能完全不同。经常出现机器人在角落里“犹豫不决”或在开阔地“畏首畏尾”的情况。<strong>解决方案</strong>: 建立一套场景化的参数配置，根据全局路径的特征（如即将进入狭窄通道）动态切换局部规划器的参数集。这也是传统方案泛化性不足的体现。</li>
+<li><strong>将人形机器人视为“两条腿的轮椅”</strong>: 这是最常见且最危险的错误。直接套用为轮式机器人设计的规划器（如ROS Navigation2的默认配置），而不引入ZMP、足迹规划等约束，会生成机器人根本无法执行的轨迹。结果轻则行走控制器报错，重则机器人当场失稳摔倒造成昂贵的硬件损坏。</li>
+<li><strong>状态估计延迟的幽灵</strong>: 局部规划器计算时使用的机器人位姿，永远是<strong>上一个时刻</strong>的。在高动态运动中，这个延迟（可能20-50ms）会导致规划出的轨迹与机器人的实际位置产生偏差，尤其是在躲避动态障碍物时，可能导致碰撞。<strong>解决方案</strong>: 在规划器前端，使用一个简单的运动模型（如匀速模型）根据延迟时间对接收到的位姿进行<strong>前向预测</strong>，以补偿通信和计算延迟。</li>
+</ol>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter2.html" class="nav-link prev">← 第2章：数据采集与治理：从 Recipe 到可信赖的训练集</a><a href="chapter4.html" class="nav-link next">第四章：多模态感知系统 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>
